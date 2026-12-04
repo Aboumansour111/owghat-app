@@ -200,6 +200,7 @@ object AppState {
         if (inited) return
         inited = true
         app = ctx.applicationContext
+        CityDb.load(app)
         Store.init(app)
         val p = Store.prefs
         hijriOffset = p.getInt("hijriOffset", 0)

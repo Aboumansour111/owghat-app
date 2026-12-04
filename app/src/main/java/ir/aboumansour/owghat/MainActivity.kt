@@ -104,6 +104,7 @@ fun AppRoot(dark: Boolean) {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 0.dp) {
                 val items = listOf(
                     Triple("خانه", Icons.Default.Home, 0), Triple("تقویم", Icons.Default.DateRange, 1),
+                    Triple("قبله‌نما", QiblaIcon, 4),
                     Triple("شهرها", Icons.Default.LocationOn, 2), Triple("تنظیمات", Icons.Default.Settings, 3),
                 )
                 for ((label, icon, i) in items) {
@@ -111,7 +112,7 @@ fun AppRoot(dark: Boolean) {
                         selected = tab == i && sub != "about",
                         onClick = { tab = i; sub = null },
                         icon = { Icon(icon, contentDescription = label) },
-                        label = { Text(label, fontWeight = if (tab == i) FontWeight.Bold else FontWeight.Normal) },
+                        label = { Text(label, fontWeight = if (tab == i) FontWeight.Bold else FontWeight.Normal, maxLines = 1, softWrap = false) },
                     )
                 }
             }
@@ -129,6 +130,7 @@ fun AppRoot(dark: Boolean) {
                     t == 0 -> HomeScreen(go)
                     t == 1 -> CalendarScreen()
                     t == 2 -> CitiesScreen(go)
+                    t == 4 -> QiblaScreen()
                     else -> SettingsScreen(go)
                 }
             }

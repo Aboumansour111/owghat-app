@@ -1,7 +1,6 @@
 package ir.aboumansour.owghat
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -22,10 +21,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
@@ -45,14 +45,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -156,61 +155,94 @@ private fun CityCard(c: City, onDelete: () -> Unit) {
 
 @Composable
 fun CityPickerScreen(onBack: () -> Unit) {
-    var q by remember { mutableStateOf("") }
-    val open = remember { mutableStateMapOf<String, Boolean>() }
+    var q by rememberSaveable { mutableStateOf("") }
+    var openProv by rememberSaveable { mutableStateOf<String?>(null) }
     val pick: (City) -> Unit = { c ->
         AppState.startDownload(c, c.id !in AppState.ids)
         onBack()
     }
+    val query = remember(q) { normFa(q) }
+    val province = openProv?.let { n -> PROVINCES.firstOrNull { it.name == n } }
+    BackHandler(enabled = province != null && query.isEmpty()) { openProv = null }
     Column(Modifier.fillMaxSize()) {
-        ScreenTitle("انتخاب شهر", onBack)
+        ScreenTitle(
+            if (province != null && query.isEmpty()) province.name else "انتخاب شهر",
+            if (province != null && query.isEmpty()) ({ openProv = null }) else onBack,
+        )
         OutlinedTextField(
             value = q, onValueChange = { q = it },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            placeholder = { Text("جستجوی شهر یا استان") },
+            placeholder = { Text("جستجوی شهر در همه استان‌ها") },
             leadingIcon = { Icon(Icons.Default.Search, null) },
+            trailingIcon = {
+                if (q.isNotEmpty()) IconButton(onClick = { q = "" }) { Icon(Icons.Default.Close, "پاک کردن") }
+            },
             singleLine = true, shape = RoundedCornerShape(18.dp),
         )
         Spacer(Modifier.height(8.dp))
-        LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
-            val query = q.trim()
-            if (query.isNotEmpty()) {
-                val res = ALL_CITIES.filter { it.name.contains(query) || it.province.contains(query) }
-                    .sortedWith { a, b -> faCompare(a.name, b.name) }
-                items(res, key = { it.id }) { c -> CityRow(c, true) { pick(c) } }
-                if (res.isEmpty()) item { Text("شهری یافت نشد", Modifier.padding(24.dp)) }
-            } else {
-                var lastCountry = ""
-                for (p in PROVINCES) {
-                    if (p.country != lastCountry) {
-                        lastCountry = p.country
-                        val country = p.country
-                        item(key = "h_$country") {
-                            Text(country, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp, start = 6.dp))
+        when {
+            query.isNotEmpty() -> {
+                val res = remember(query) {
+                    val starts = ArrayList<City>(); val contains = ArrayList<City>(); val prov = ArrayList<City>()
+                    for (c in ALL_CITIES) {
+                        when {
+                            c.key.startsWith(query) -> starts += c
+                            c.key.contains(query) -> contains += c
+                            normFa(c.province).contains(query) -> prov += c
                         }
                     }
-                    item(key = "p_${p.name}") {
-                        val isOpen = open[p.name] == true
-                        val rot by animateFloatAsState(if (isOpen) 180f else 0f, label = "rot")
-                        Card(
-                            Modifier.fillMaxWidth().padding(vertical = 4.dp), shape = RoundedCornerShape(20.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                        ) {
-                            Row(
-                                Modifier.fillMaxWidth().clickable { open[p.name] = !isOpen }.padding(14.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(p.name, Modifier.weight(1f), fontWeight = FontWeight.Bold)
-                                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
-                                    Text("${fa(p.cities.size)} شهر", style = MaterialTheme.typography.labelSmall,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
-                                }
-                                Icon(Icons.Default.KeyboardArrowDown, null, Modifier.rotate(rot))
+                    val cmp = Comparator<City> { a, b -> faCompare(a.name, b.name) }
+                    starts.sortedWith(cmp) + contains.sortedWith(cmp) + prov.sortedWith(cmp)
+                }
+                LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
+                    item(key = "count") {
+                        Text("${fa(res.size)} نتیجه", style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(6.dp))
+                    }
+                    items(res, key = { it.id }) { c -> CityRow(c, true) { pick(c) } }
+                    if (res.isEmpty()) item { Text("شهری یافت نشد", Modifier.padding(24.dp)) }
+                }
+            }
+            province != null -> {
+                LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
+                    item(key = "hdr") {
+                        Text("${fa(province.cities.size)} شهر • ${province.country}", style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(6.dp))
+                    }
+                    items(province.cities, key = { it.id }) { c -> CityRow(c, false) { pick(c) } }
+                }
+            }
+            else -> {
+                LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
+                    var lastCountry = ""
+                    for (p in PROVINCES) {
+                        if (p.country != lastCountry) {
+                            lastCountry = p.country
+                            val country = p.country
+                            item(key = "h_$country") {
+                                Text(country, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp, start = 6.dp))
                             }
-                            AnimatedVisibility(isOpen) {
-                                Column(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp)) {
-                                    for (c in p.cities) CityRow(c, false) { pick(c) }
+                        }
+                        item(key = "p_${p.country}_${p.name}") {
+                            Card(
+                                onClick = { openProv = p.name },
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), shape = RoundedCornerShape(20.dp),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                            ) {
+                                Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(p.name, fontWeight = FontWeight.Bold)
+                                        p.cities.firstOrNull { it.capital }?.let {
+                                            Text("مرکز: ${it.name}", style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                    }
+                                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
+                                        Text("${fa(p.cities.size)} شهر", style = MaterialTheme.typography.labelSmall,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
+                                    }
+                                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null)
                                 }
                             }
                         }
@@ -232,7 +264,16 @@ private fun CityRow(c: City, showProvince: Boolean, onClick: () -> Unit) {
         Icon(Icons.Default.LocationOn, null, tint = Sky, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
-            Text(c.name, fontWeight = FontWeight.Bold)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(c.name, fontWeight = FontWeight.Bold)
+                if (c.capital) {
+                    Spacer(Modifier.width(6.dp))
+                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.tertiaryContainer) {
+                        Text("مرکز استان", style = MaterialTheme.typography.labelSmall,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp))
+                    }
+                }
+            }
             if (showProvince) Text(c.province, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (have) Icon(Icons.Default.Check, "ذخیره‌شده", tint = MaterialTheme.colorScheme.secondary)

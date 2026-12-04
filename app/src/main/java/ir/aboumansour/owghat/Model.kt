@@ -2,66 +2,65 @@ package ir.aboumansour.owghat
 
 data class City(
     val id: String, val name: String, val province: String, val country: String,
-    val lat: Double, val lon: Double, val tz: Double,
-)
+    val lat: Double, val lon: Double, val tz: Double, val capital: Boolean = false,
+) {
+    /** کلید جستجو: نام نرمال‌شده */
+    val key: String by lazy { normFa(name) }
+}
 
-data class Province(val name: String, val country: String, val cities: List<City>)
+data class Province(val name: String, val country: String, val cities: List<City>) {
+    val key: String by lazy { normFa(name) }
+}
 
 const val IRAN = "ایران"
 const val AFG = "افغانستان"
 
-val ALL_CITIES = listOf(
-    City("arak", "اراک", "مرکزی", IRAN, 34.0873496, 49.7022387, 3.5),
-    City("ardabil", "اردبیل", "اردبیل", IRAN, 38.24317569999999, 48.2976116, 3.5),
-    City("urmia", "ارومیه", "آذربایجان غربی", IRAN, 37.5498061, 45.0786282, 3.5),
-    City("isfahan", "اصفهان", "اصفهان", IRAN, 32.6538966, 51.66596560000001, 3.5),
-    City("ahvaz", "اهواز", "خوزستان", IRAN, 31.3183272, 48.6706187, 3.5),
-    City("ilam", "ایلام", "ایلام", IRAN, 33.6349736, 46.415281, 3.5),
-    City("bojnurd", "بجنورد", "خراسان شمالی", IRAN, 37.4744863, 57.3233079, 3.5),
-    City("bandarabbas", "بندرعباس", "هرمزگان", IRAN, 27.1962543, 56.2883647, 3.5),
-    City("bushehr", "بوشهر", "بوشهر", IRAN, 28.9144913, 50.8279019, 3.5),
-    City("birjand", "بیرجند", "خراسان جنوبی", IRAN, 32.8733165, 59.2162938, 3.5),
-    City("tabriz", "تبریز", "آذربایجان شرقی", IRAN, 38.0791831, 46.2886732, 3.5),
-    City("tehran", "تهران", "تهران", IRAN, 35.7218583, 51.3346954, 3.5),
-    City("khorramabad", "خرم‌آباد", "لرستان", IRAN, 33.4646833, 48.33896439999999, 3.5),
-    City("rasht", "رشت", "گیلان", IRAN, 37.2712671, 49.5920736, 3.5),
-    City("zahedan", "زاهدان", "سیستان و بلوچستان", IRAN, 29.4893049, 60.8639982, 3.5),
-    City("zanjan", "زنجان", "زنجان", IRAN, 36.6830045, 48.5087209, 3.5),
-    City("sari", "ساری", "مازندران", IRAN, 36.5658729, 53.0586328, 3.5),
-    City("semnan", "سمنان", "سمنان", IRAN, 35.5767039, 53.3949167, 3.5),
-    City("sanandaj", "سنندج", "کردستان", IRAN, 35.3118606, 46.9963942, 3.5),
-    City("shahrekord", "شهرکرد", "چهارمحال و بختیاری", IRAN, 32.3274483, 50.8649748, 3.5),
-    City("shiraz", "شیراز", "فارس", IRAN, 29.5926119, 52.5835646, 3.5),
-    City("qazvin", "قزوین", "قزوین", IRAN, 36.2795045, 50.0045669, 3.5),
-    City("qom", "قم", "قم", IRAN, 34.6415764, 50.8746035, 3.5),
-    City("karaj", "کرج", "البرز", IRAN, 35.8438581, 50.97149950000001, 3.5),
-    City("kerman", "کرمان", "کرمان", IRAN, 30.2839379, 57.0833628, 3.5),
-    City("kermanshah", "کرمانشاه", "کرمانشاه", IRAN, 34.3276924, 47.0777685, 3.5),
-    City("gorgan", "گرگان", "گلستان", IRAN, 36.8418265, 54.4333563, 3.5),
-    City("mashhad", "مشهد", "خراسان رضوی", IRAN, 36.2972006, 59.60669, 3.5),
-    City("hamedan", "همدان", "همدان", IRAN, 34.7983275, 48.5148102, 3.5),
-    City("yasuj", "یاسوج", "کهگیلویه و بویراحمد", IRAN, 30.6637542, 51.594851, 3.5),
-    City("yazd", "یزد", "یزد", IRAN, 31.8974232, 54.3568562, 3.5),
-    City("shushtar", "شوشتر", "خوزستان", IRAN, 32.0465314, 48.8550226, 3.5),
-    City("garmsar", "گرمسار", "سمنان", IRAN, 35.2207116, 52.3390856, 3.5),
-    City("azadshahr", "آزادشهر", "گلستان", IRAN, 37.08719440000001, 55.1738513, 3.5),
-    City("torbatheydarieh", "تربت حیدریه", "خراسان رضوی", IRAN, 35.2874996, 59.22154759999999, 3.5),
-    City("chenaran", "چناران", "خراسان رضوی", IRAN, 36.6380511, 59.1183681, 3.5),
-    City("damghan", "دامغان", "سمنان", IRAN, 36.1629254, 54.33398030000001, 3.5),
-    City("dezful", "دزفول", "خوزستان", IRAN, 32.3839747, 48.399618, 3.5),
-    City("sabzevar", "سبزوار", "خراسان رضوی", IRAN, 36.2151823, 57.6678228, 3.5),
-    City("shahrud", "شاهرود", "سمنان", IRAN, 36.4182558, 54.9691735, 3.5),
-    City("golbahar", "گلبهار", "خراسان رضوی", IRAN, 36.5723656, 59.1928117, 3.5),
-    City("mahshahr", "ماهشهر", "خوزستان", IRAN, 30.5549969, 49.187884, 3.5),
-    City("malayer", "ملایر", "همدان", IRAN, 34.3031914, 48.8139903, 3.5),
-    City("mianrud", "میانرود", "مازندران", IRAN, 36.513413, 52.4708823, 3.5),
-    City("bamyan", "بامیان", "ولایت بامیان", AFG, 34.806916, 67.8222566, 4.5),
-    City("ghazni", "غزنی", "ولایت غزنی", AFG, 33.5471303, 68.4221352, 4.5),
-    City("kabul", "کابل", "ولایت کابل", AFG, 34.5553494, 69.207486, 4.5),
-    City("herat", "هرات", "ولایت هرات", AFG, 34.352865, 62.20402869999999, 4.5)
-)
+/** یکسان‌سازی حروف عربی/فارسی، حذف فاصله و نیم‌فاصله برای جستجو */
+fun normFa(s: String): String {
+    val sb = StringBuilder(s.length)
+    for (ch in s) {
+        when (ch) {
+            'ي', 'ى', 'ئ' -> sb.append('ی')
+            'ك' -> sb.append('ک')
+            'ۀ', 'ة' -> sb.append('ه')
+            'أ', 'إ', 'آ', 'ٱ' -> sb.append('ا')
+            'ؤ' -> sb.append('و')
+            ' ', '\u200c', '\u200d', '\u00a0', '-', '_', '(', ')', '.', 'ـ' -> {}
+            else -> if (ch.code !in 0x064B..0x065F && ch.code != 0x0670) sb.append(ch)
+        }
+    }
+    return sb.toString()
+}
 
-fun cityById(id: String?): City? = ALL_CITIES.firstOrNull { it.id == id }
+/** فهرست شهرها از assets/cities.tsv (شناسه، نام، استان، کشور ۰/۱، عرض، طول، منطقه زمانی، مرکز استان) */
+object CityDb {
+    @Volatile var all: List<City> = emptyList()
+        private set
+    @Volatile private var byId: Map<String, City> = emptyMap()
+
+    @Synchronized
+    fun load(ctx: android.content.Context) {
+        if (all.isNotEmpty()) return
+        val out = ArrayList<City>(1500)
+        ctx.assets.open("cities.tsv").bufferedReader(Charsets.UTF_8).useLines { lines ->
+            for (ln in lines) {
+                val f = ln.split('\t'); if (f.size < 8) continue
+                out += City(
+                    id = f[0], name = f[1], province = f[2], country = if (f[3] == "1") AFG else IRAN,
+                    lat = f[4].toDouble(), lon = f[5].toDouble(), tz = f[6].toDouble(), capital = f[7] == "1",
+                )
+            }
+        }
+        byId = out.associateBy { it.id }
+        all = out
+    }
+
+    fun get(id: String?): City? = if (id == null) null else byId[id]
+}
+
+val ALL_CITIES: List<City> get() = CityDb.all
+
+fun cityById(id: String?): City? = CityDb.get(id)
 
 private const val FA_ALPHA = "آابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی"
 
@@ -73,10 +72,14 @@ fun faCompare(a: String, b: String): Int {
     return a.length - b.length
 }
 
-/** استان‌های ایران به ترتیب الفبا و سپس ولایات افغانستان */
+/** استان‌های ایران به ترتیب الفبا و سپس ولایات افغانستان؛ در هر استان، مرکز استان اول و سپس به ترتیب الفبا */
 val PROVINCES: List<Province> by lazy {
     ALL_CITIES.groupBy { it.province }
-        .map { (p, cs) -> Province(p, cs.first().country, cs.sortedWith { a, b -> faCompare(a.name, b.name) }) }
+        .map { (p, cs) ->
+            Province(p, cs.first().country, cs.sortedWith { a, b ->
+                if (a.capital != b.capital) (if (a.capital) -1 else 1) else faCompare(a.name, b.name)
+            })
+        }
         .sortedWith { a, b ->
             if (a.country != b.country) (if (a.country == IRAN) -1 else 1) else faCompare(a.name, b.name)
         }
