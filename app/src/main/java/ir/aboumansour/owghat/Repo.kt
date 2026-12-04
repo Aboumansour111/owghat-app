@@ -129,9 +129,9 @@ object Api {
         val days = ConcurrentHashMap<String, List<String>>()
         existing?.days?.forEach { (k, v) -> if (k in neededKeys || k > todayKey) days[k] = v }
         val total = needed.size
-        progress(needed.count { dayKey(it) in days }, total, "در حال دریافت اوقات سال جاری…")
+        progress(needed.count { days.containsKey(dayKey(it)) }, total, "در حال دریافت اوقات سال جاری…")
 
-        if (needed.any { dayKey(it) !in days }) {
+        if (needed.any { !days.containsKey(dayKey(it)) }) {
             try {
                 val g = epochToG(today)
                 val arr = JSONArray(get("year", mapOf("year" to g.y.toString()) + common(city), 60_000, 2))
@@ -144,7 +144,7 @@ object Api {
             } catch (e: CancellationException) { throw e } catch (_: Exception) { }
         }
 
-        val missing = needed.filter { dayKey(it) !in days }
+        val missing = needed.filter { !days.containsKey(dayKey(it)) }
         val done = AtomicInteger(total - missing.size)
         val failed = AtomicInteger()
         val next = AtomicInteger()
