@@ -143,7 +143,7 @@ fun AboutScreen(onBack: () -> Unit) {
         ) {
             Mountains(Modifier.matchParentSize())
             Column(Modifier.padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Image(painterResource(R.drawable.ic_logo), null,
+                Image(painterResource(R.drawable.logo_full), null,
                     Modifier.offset(y = dy.dp).size(128.dp).shadow(18.dp, CircleShape).clip(CircleShape))
                 Spacer(Modifier.height(16.dp))
                 Text("اوقات شرعی یمانی", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)

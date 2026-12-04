@@ -136,7 +136,7 @@ fun HomeScreen(go: (String) -> Unit) {
                 Mountains(Modifier.matchParentSize())
                 Column(Modifier.statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 60.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Image(painterResource(R.drawable.ic_logo), "درباره ما",
+                        Image(painterResource(R.drawable.logo_full), "درباره ما",
                             Modifier.size(42.dp).shadow(6.dp, CircleShape).clip(CircleShape).clickable { go("about") })
                         Spacer(Modifier.width(10.dp))
                         Text("اوقات شرعی یمانی", color = Color.White, fontWeight = FontWeight.Bold,
@@ -358,7 +358,7 @@ private fun Welcome(go: (String) -> Unit) {
             Modifier.fillMaxSize().statusBarsPadding().padding(28.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
         ) {
-            Image(painterResource(R.drawable.ic_logo), null, Modifier.size(140.dp).shadow(16.dp, CircleShape).clip(CircleShape))
+            Image(painterResource(R.drawable.logo_full), null, Modifier.size(140.dp).shadow(16.dp, CircleShape).clip(CircleShape))
             Spacer(Modifier.height(24.dp))
             Text("اوقات شرعی یمانی", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
