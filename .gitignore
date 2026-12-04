@@ -1,9 +1,6 @@
-.dart_tool/
-.packages
+.gradle/
 build/
-.flutter-plugins
-.flutter-plugins-dependencies
+local.properties
 .idea/
 *.iml
-android/
-ios/
+.DS_Store
