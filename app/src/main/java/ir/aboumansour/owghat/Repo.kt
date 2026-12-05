@@ -219,6 +219,13 @@ object AppState {
             .putInt("themeMode", themeMode)
             .apply()
         AzanState.refresh()
+        refreshWidget()
+    }
+
+    /** تازه‌سازی ابزارک صفحه اصلی پس از تغییر شهر یا ذخیره/حذف داده */
+    private fun refreshWidget() {
+        val ctx = app
+        scope.launch(Dispatchers.IO) { try { OwghatWidget.updateAll(ctx) } catch (_: Exception) { } }
     }
 
     fun select(id: String) { selectedId = id; save() }

@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">اوقات شرعی یمانی</string>
+    <string name="widget_label">اوقات شرعی</string>
+    <string name="widget_desc">تاریخ امروز (شمسی و میلادی) و اوقات شرعی شهر انتخاب‌شده</string>
+    <string name="widget_empty">برای نمایش اوقات، برنامه را باز کنید</string>
 </resources>

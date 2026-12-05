@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/widget_bg" android:padding="10dp"
+    android:layoutDirection="rtl">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="rtl"
+        android:paddingStart="4dp" android:paddingEnd="4dp">
+        <TextView android:id="@+id/w_city" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:gravity="start" android:textAlignment="viewStart" android:textColor="#FFFFFFFF" android:textSize="16sp"
+            android:textStyle="bold" android:singleLine="true" android:ellipsize="end" android:text="تهران" />
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical"
+            android:gravity="end" android:layoutDirection="rtl">
+            <TextView android:id="@+id/w_shamsi" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="#FFFFFFFF" android:textSize="12sp" android:textStyle="bold" android:singleLine="true" android:text="شنبه ۱۴ آذر ۱۴۰۵" />
+            <TextView android:id="@+id/w_greg" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="#CCFFFFFF" android:textSize="11sp" android:singleLine="true" android:text="۵ دسامبر ۲۰۲۶" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/w_grid" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginTop="4dp" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:orientation="horizontal" android:layoutDirection="rtl">
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:layout_margin="2dp" android:background="@drawable/widget_cell" android:orientation="horizontal"
+                android:gravity="center_vertical" android:paddingStart="8dp" android:paddingEnd="8dp" android:layoutDirection="rtl">
+                <TextView android:id="@+id/w_n0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:gravity="start" android:textAlignment="viewStart" android:textColor="#DDFFFFFF" android:textSize="12sp"
+                    android:singleLine="true" android:ellipsize="end" android:text="امساک" />
+                <TextView android:id="@+id/w_t0" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:textColor="#FFFFFFFF" android:textSize="13sp" android:textStyle="bold" android:singleLine="true" android:text="۰۴:۴۸" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:layout_margin="2dp" android:background="@drawable/widget_cell" android:orientation="horizontal"
+                android:gravity="center_vertical" android:paddingStart="8dp" android:paddingEnd="8dp" android:layoutDirection="rtl">
+                <TextView android:id="@+id/w_n4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:gravity="start" android:textAlignment="viewStart" android:textColor="#DDFFFFFF" android:textSize="12sp"
+                    android:singleLine="true" android:ellipsize="end" android:text="اذان عصر" />
+                <TextView android:id="@+id/w_t4" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:textColor="#FFFFFFFF" android:textSize="13sp" android:textStyle="bold" android:singleLine="true" android:text="۱۴:۲۹" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:orientation="horizontal" android:layoutDirection="rtl">
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:layout_margin="2dp" android:background="@drawable/widget_cell" android:orientation="horizontal"
+                android:gravity="center_vertical" android:paddingStart="8dp" android:paddingEnd="8dp" android:layoutDirection="rtl">
+                <TextView android:id="@+id/w_n1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:gravity="start" android:textAlignment="viewStart" android:textColor="#DDFFFFFF" android:textSize="12sp"
+                    android:singleLine="true" android:ellipsize="end" android:text="اذان صبح" />
+                <TextView android:id="@+id/w_t1" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:textColor="#FFFFFFFF" android:textSize="13sp" android:textStyle="bold" android:singleLine="true" android:text="۰۴:۵۸" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:layout_margin="2dp" android:background="@drawable/widget_cell" android:orientation="horizontal"
+                android:gravity="center_vertical" android:paddingStart="8dp" android:paddingEnd="8dp" android:layoutDirection="rtl">
+                <TextView android:id="@+id/w_n5" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:gravity="start" android:textAlignment="viewStart" android:textColor="#DDFFFFFF" android:textSize="12sp"
+                    android:singleLine="true" android:ellipsize="end" android:text="غروب خورشید" />
+                <TextView android:id="@+id/w_t5" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:textColor="#FFFFFFFF" android:textSize="13sp" android:textStyle="bold" android:singleLine="true" android:text="۱۷:۰۰" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:orientation="horizontal" android:layoutDirection="rtl">
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:layout_margin="2dp" android:background="@drawable/widget_cell" android:orientation="horizontal"
+                android:gravity="center_vertical" android:paddingStart="8dp" android:paddingEnd="8dp" android:layoutDirection="rtl">
+                <TextView android:id="@+id/w_n2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:gravity="start" android:textAlignment="viewStart" android:textColor="#DDFFFFFF" android:textSize="12sp"
+                    android:singleLine="true" android:ellipsize="end" android:text="طلوع آفتاب" />
+                <TextView android:id="@+id/w_t2" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:textColor="#FFFFFFFF" android:textSize="13sp" android:textStyle="bold" android:singleLine="true" android:text="۰۶:۲۸" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:layout_margin="2dp" android:background="@drawable/widget_cell" android:orientation="horizontal"
+                android:gravity="center_vertical" android:paddingStart="8dp" android:paddingEnd="8dp" android:layoutDirection="rtl">
+                <TextView android:id="@+id/w_n6" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:gravity="start" android:textAlignment="viewStart" android:textColor="#DDFFFFFF" android:textSize="12sp"
+                    android:singleLine="true" android:ellipsize="end" android:text="اذان مغرب" />
+                <TextView android:id="@+id/w_t6" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:textColor="#FFFFFFFF" android:textSize="13sp" android:textStyle="bold" android:singleLine="true" android:text="۱۷:۱۸" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:orientation="horizontal" android:layoutDirection="rtl">
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:layout_margin="2dp" android:background="@drawable/widget_cell" android:orientation="horizontal"
+                android:gravity="center_vertical" android:paddingStart="8dp" android:paddingEnd="8dp" android:layoutDirection="rtl">
+                <TextView android:id="@+id/w_n3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:gravity="start" android:textAlignment="viewStart" android:textColor="#DDFFFFFF" android:textSize="12sp"
+                    android:singleLine="true" android:ellipsize="end" android:text="اذان ظهر" />
+                <TextView android:id="@+id/w_t3" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:textColor="#FFFFFFFF" android:textSize="13sp" android:textStyle="bold" android:singleLine="true" android:text="۱۱:۵۴" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:layout_margin="2dp" android:background="@drawable/widget_cell" android:orientation="horizontal"
+                android:gravity="center_vertical" android:paddingStart="8dp" android:paddingEnd="8dp" android:layoutDirection="rtl">
+                <TextView android:id="@+id/w_n7" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:gravity="start" android:textAlignment="viewStart" android:textColor="#DDFFFFFF" android:textSize="12sp"
+                    android:singleLine="true" android:ellipsize="end" android:text="نیمه‌شب شرعی" />
+                <TextView android:id="@+id/w_t7" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:textColor="#FFFFFFFF" android:textSize="13sp" android:textStyle="bold" android:singleLine="true" android:text="۲۳:۱۲" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/w_empty" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:gravity="center" android:textColor="#FFFFFFFF" android:textSize="14sp" android:visibility="gone"
+        android:text="@string/widget_empty" />
+</LinearLayout>

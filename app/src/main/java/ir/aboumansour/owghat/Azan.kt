@@ -170,6 +170,10 @@ class AzanReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         val pending = goAsync()
         try {
+            // بوت، به‌روزرسانی برنامه، تغییر ساعت/منطقه زمانی: ابزارک صفحه اصلی هم تازه شود
+            if (intent.action != AzanScheduler.ACTION_FIRE && intent.action != AzanScheduler.ACTION_DAILY) {
+                try { OwghatWidget.updateAll(ctx) } catch (_: Exception) { }
+            }
             if (intent.action == AzanScheduler.ACTION_FIRE) {
                 val idx = intent.getIntExtra("idx", -1)
                 val at = intent.getLongExtra("at", 0L)
