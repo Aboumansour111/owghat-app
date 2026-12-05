@@ -155,7 +155,7 @@ fun HomeScreen(go: (String) -> Unit) {
                         }
                     }
                     Text(shamsiText(ed), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 34.sp, lineHeight = 44.sp)
-                    Text("${hijriText(ed, off)}   •   ${gregText(ed)}", color = Color.White.copy(alpha = 0.85f),
+                    Text(gregText(ed), color = Color.White.copy(alpha = 0.85f),
                         style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(10.dp))
                     SunArc(frac, isSun, Modifier.fillMaxWidth().height(110.dp))

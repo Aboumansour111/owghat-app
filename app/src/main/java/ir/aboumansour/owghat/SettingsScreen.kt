@@ -88,13 +88,11 @@ private fun NavRow(icon: ImageVector, text: String, onClick: () -> Unit) {
 
 @Composable
 fun SettingsScreen(go: (String) -> Unit) {
-    val tz = AppState.selectedCity?.tz ?: 3.5
-    val today = remember { epochDayOf(localNow(tz)) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         ScreenTitle("تنظیمات")
         AzanSection()
-        SectionCard("تنظیم تاریخ قمری") {
-            Text("اگر تاریخ قمری با تقویم رسمی منطقه شما تفاوت دارد، آن را تا ۳ روز جابه‌جا کنید.",
+        SectionCard("تنظیم مناسبت‌های قمری") {
+            Text("اگر مناسبت‌های قمری (اعیاد و وفیات) با تقویم رسمی منطقه شما یک یا چند روز اختلاف دارند، آن‌ها را تا ۳ روز جابه‌جا کنید.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(10.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -109,8 +107,6 @@ fun SettingsScreen(go: (String) -> Unit) {
                     Text("−", fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 }
             }
-            Spacer(Modifier.height(8.dp))
-            Text("امروز: ${hijriText(today, AppState.hijriOffset)}", color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
         }
         SectionCard("ظاهر") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

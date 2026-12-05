@@ -179,13 +179,8 @@ private fun MonthHeader(cy: Int, cm: Int, off: Int, onPrev: () -> Unit, onNext: 
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("${J_MONTHS[m - 1]} ${fa(y)}", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                     val first = jToEpoch(y, m, 1); val last = first + jMonthLen(y, m) - 1
-                    val h1 = hijri(first, off); val h2 = hijri(last, off)
                     val g1 = epochToG(first); val g2 = epochToG(last)
                     Spacer(Modifier.height(6.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        HeaderChip((if (h1.m == h2.m) H_MONTHS[h1.m - 1] else "${H_MONTHS[h1.m - 1]} – ${H_MONTHS[h2.m - 1]}") + " ${fa(h2.y)}", StarYellow)
-                    }
-                    Spacer(Modifier.height(4.dp))
                     HeaderChip("${G_MONTHS[g1.m - 1]} – ${G_MONTHS[g2.m - 1]} ${fa(g2.y)}", Sky)
                 }
             }
@@ -286,8 +281,6 @@ private fun DayCell(ed: Long, jd: Int, occ: List<Occasion>, today: Boolean, off:
             )
             .clickable { onDay(ed) },
     ) {
-        Text(fa(hijri(ed, off).d), Modifier.align(Alignment.TopStart).padding(start = 6.dp, top = 3.dp),
-            fontSize = 9.sp, color = fg.copy(alpha = 0.6f))
         if (friday && !today) {
             Box(Modifier.align(Alignment.TopEnd).padding(top = 5.dp, end = 5.dp).size(5.dp).background(red.copy(alpha = 0.55f), CircleShape))
         }
@@ -326,7 +319,6 @@ private fun DayDetails(ed: Long, off: Int) {
                 Text("${WEEKDAYS[faWeekday(ed)]} ${shamsiText(ed)}", fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.titleMedium,
                     color = if (isHoliday(ed, occ)) holidayColor() else MaterialTheme.colorScheme.onSurface)
-                Text("قمری: ${hijriText(ed, off)}", style = MaterialTheme.typography.bodyMedium)
                 Text("میلادی: ${gregText(ed)}", style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

@@ -87,11 +87,9 @@ fun fa(s: Any?): String {
 val J_MONTHS = listOf("فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند")
 val WEEKDAYS = listOf("شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه")
 val WEEK_SHORT = listOf("ش", "ی", "د", "س", "چ", "پ", "ج")
-val H_MONTHS = listOf("محرم", "صفر", "ربیع‌الاول", "ربیع‌الثانی", "جمادی‌الاول", "جمادی‌الثانی", "رجب", "شعبان", "رمضان", "شوال", "ذی‌القعده", "ذی‌الحجه")
 val G_MONTHS = listOf("ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن", "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر")
 
 fun shamsiText(ed: Long): String { val j = epochToJ(ed); return "${fa(j.d)} ${J_MONTHS[j.m - 1]} ${fa(j.y)}" }
-fun hijriText(ed: Long, off: Int): String { val h = hijri(ed, off); return "${fa(h.d)} ${H_MONTHS[h.m - 1]} ${fa(h.y)}" }
 fun gregText(ed: Long): String { val g = epochToG(ed); return "${fa(g.d)} ${G_MONTHS[g.m - 1]} ${fa(g.y)}" }
 
 // ---------------- مناسبت‌ها ----------------

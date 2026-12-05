@@ -253,6 +253,37 @@ private fun requestFix(ctx: Context, onResult: (Location?, Boolean) -> Unit): ()
     return { if (!done) { done = true; listeners.forEach { runCatching { lm.removeUpdates(it) } }; handler.removeCallbacksAndMessages(null) } }
 }
 
+/** آیا موقعیت جدید از موقعیت فعلی بهتر است؟ (تازه‌تر یا دقیق‌تر) */
+private fun isBetterFix(n: Location, cur: Location?): Boolean {
+    if (cur == null) return true
+    val dtMs = (n.elapsedRealtimeNanos - cur.elapsedRealtimeNanos) / 1_000_000L
+    if (dtMs > 20_000L) return true
+    if (dtMs < -20_000L) return false
+    val na = if (n.hasAccuracy()) n.accuracy else 10_000f
+    val ca = if (cur.hasAccuracy()) cur.accuracy else 10_000f
+    val d = na - ca
+    if (d < 0f) return true
+    if (dtMs > 0 && d <= 0f) return true
+    return dtMs > 0 && d <= 30f && n.provider == cur.provider
+}
+
+/** دریافت پیوسته موقعیت از GPS و شبکه */
+@SuppressLint("MissingPermission")
+private fun trackLocation(ctx: Context, onLoc: (Location) -> Unit): () -> Unit {
+    val lm = ctx.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+    val l = object : LocationListener {
+        override fun onLocationChanged(location: Location) { onLoc(location) }
+        @Deprecated("") override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+        override fun onProviderEnabled(provider: String) {}
+        override fun onProviderDisabled(provider: String) {}
+    }
+    val all = runCatching { lm.allProviders }.getOrDefault(emptyList())
+    for (p in listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)) {
+        if (p in all) runCatching { lm.requestLocationUpdates(p, 1000L, 0f, l, Looper.getMainLooper()) }
+    }
+    return { runCatching { lm.removeUpdates(l) } }
+}
+
 // ---------------- صفحه قبله‌نما ----------------
 @Composable
 fun QiblaScreen() {
@@ -260,6 +291,7 @@ fun QiblaScreen() {
     var state by remember { mutableStateOf<LocState>(if (hasLocPerm(ctx)) LocState.Loading else LocState.Explain) }
     var attempt by remember { mutableIntStateOf(0) }
     var mode by rememberSaveable { mutableIntStateOf(0) }
+    val bestFix = remember { arrayOfNulls<Location>(1) }
 
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
         state = if (res.values.any { it }) LocState.Loading.also { attempt++ }
@@ -270,12 +302,48 @@ fun QiblaScreen() {
         DisposableEffect(attempt) {
             val cancel = requestFix(ctx) { loc, off ->
                 state = when {
-                    loc != null -> LocState.Fix(loc.latitude, loc.longitude, if (loc.hasAccuracy()) loc.accuracy else null)
+                    loc != null -> {
+                        bestFix[0] = loc
+                        LocState.Fix(loc.latitude, loc.longitude, if (loc.hasAccuracy()) loc.accuracy else null)
+                    }
                     off -> LocState.Fallback("مکان‌یاب (GPS) گوشی خاموش است.", true)
                     else -> LocState.Fallback("موقعیت فعلی دریافت نشد.", false)
                 }
             }
             onDispose { cancel() }
+        }
+    }
+
+    // پس از اولین موقعیت، GPS و شبکه پیوسته خوانده می‌شوند و بهترین و تازه‌ترین موقعیت نگه داشته می‌شود
+    if (state is LocState.Fix && hasLocPerm(ctx)) {
+        val lifecycle = LocalLifecycleOwner.current.lifecycle
+        DisposableEffect(attempt, lifecycle) {
+            var stop: (() -> Unit)? = null
+            fun start() {
+                if (stop != null) return
+                stop = trackLocation(ctx) { n ->
+                    val s = state as? LocState.Fix ?: return@trackLocation
+                    val cur = bestFix[0]
+                    if (!isBetterFix(n, cur)) return@trackLocation
+                    bestFix[0] = n
+                    val nAcc = if (n.hasAccuracy()) n.accuracy else null
+                    val moved = cur == null || n.distanceTo(cur) >= 0.5f
+                    if (moved || nAcc?.roundToInt() != s.acc?.roundToInt()) {
+                        state = LocState.Fix(n.latitude, n.longitude, nAcc)
+                    }
+                }
+            }
+            fun halt() { stop?.invoke(); stop = null }
+            val obs = LifecycleEventObserver { _, ev ->
+                when (ev) {
+                    Lifecycle.Event.ON_RESUME -> start()
+                    Lifecycle.Event.ON_PAUSE -> halt()
+                    else -> {}
+                }
+            }
+            lifecycle.addObserver(obs)
+            if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) start()
+            onDispose { lifecycle.removeObserver(obs); halt() }
         }
     }
 
@@ -325,7 +393,11 @@ fun QiblaScreen() {
                         shape = SegmentedButtonDefaults.itemShape(i, 2)) { Text(t) }
                 }
             }
-            if (mode == 0) QiblaMap(lat, lon, label) else QiblaCompass(lat, lon, bearing)
+            if (mode == 0) {
+                val fix = state as? LocState.Fix
+                val precise = ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                QiblaMapMode(lat, lon, label, fix?.acc, fix != null, precise)
+            } else QiblaCompass(lat, lon, bearing)
             if (state is LocState.Fix) {
                 OutlinedButton(onClick = { state = LocState.Loading; attempt++ },
                     modifier = Modifier.align(Alignment.CenterHorizontally).padding(8.dp)) {
@@ -423,7 +495,7 @@ private fun InfoTile(title: String, value: String, sub: String, modifier: Modifi
 
 // ---------------- حالت نقشه ----------------
 @Composable
-private fun QiblaMap(lat: Double, lon: Double, label: String) {
+fun QiblaMap(lat: Double, lon: Double, label: String) {
     val ctx = LocalContext.current
     var rings by remember { mutableStateOf<List<FloatArray>?>(null) }
     LaunchedEffect(Unit) { rings = withContext(Dispatchers.IO) { runCatching { WorldMap.get(ctx) }.getOrNull() } }
