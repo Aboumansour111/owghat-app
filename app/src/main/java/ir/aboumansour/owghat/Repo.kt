@@ -208,6 +208,7 @@ object AppState {
         val saved = p.getString("downloaded", "")!!.split(',').filter { it.isNotBlank() && cityById(it) != null }
         for (id in saved) Store.loadCity(id)?.let { data[id] = it; ids += id }
         selectedId = p.getString("selected", null)?.takeIf { it in ids } ?: ids.firstOrNull()
+        AzanState.init(app)
     }
 
     private fun save() {
@@ -217,6 +218,7 @@ object AppState {
             .putInt("hijriOffset", hijriOffset)
             .putInt("themeMode", themeMode)
             .apply()
+        AzanState.refresh()
     }
 
     fun select(id: String) { selectedId = id; save() }

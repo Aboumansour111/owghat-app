@@ -75,6 +75,12 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onResume() {
+        super.onResume()
+        AzanState.tick++
+        AzanState.refresh()
+    }
 }
 
 @Composable

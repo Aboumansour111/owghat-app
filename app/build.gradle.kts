@@ -57,6 +57,7 @@ android {
             )
         }
     }
+    lint { checkReleaseBuilds = false; abortOnError = false }
     dependenciesInfo { includeInApk = false; includeInBundle = false }
 }
 

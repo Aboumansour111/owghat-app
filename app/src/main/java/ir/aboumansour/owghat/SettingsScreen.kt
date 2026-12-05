@@ -92,6 +92,7 @@ fun SettingsScreen(go: (String) -> Unit) {
     val today = remember { epochDayOf(localNow(tz)) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         ScreenTitle("تنظیمات")
+        AzanSection()
         SectionCard("تنظیم تاریخ قمری") {
             Text("اگر تاریخ قمری با تقویم رسمی منطقه شما تفاوت دارد، آن را تا ۳ روز جابه‌جا کنید.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
